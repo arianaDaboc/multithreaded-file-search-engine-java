@@ -19,7 +19,7 @@ A Java application that searches text recursively through local files. It runs f
 - Cancels an active search from the web UI (the search button becomes **Stop search** while running) or with `Ctrl+C` in the CLI. Completed results remain available; partial runs are not saved as completed history.
 - Continues after unreadable files and reports the path and reason, including invalid UTF-8.
 - Skips binary files (a NUL byte in the first 8 KB) and stores at most 500 characters of each matching line.
-- Benchmarks worker counts and exports measurements as CSV.
+- Benchmarked with JMH on the Linux kernel source against GNU grep and ripgrep (see [Benchmark](#benchmark)).
 - Saves completed searches and their matching lines to a local SQLite database.
 
 ## How it was built
@@ -66,11 +66,35 @@ The CLI, web interface, benchmark CSV, and saved history include:
 
 Directory discovery is excluded from elapsed search time. Average file processing is the mean worker time per completed file, so it can differ from wall-clock time when tasks run concurrently.
 
-## Benchmark snapshot
+## Benchmark
 
-The chart is an early baseline on a very small set of Java files, so it illustrates output rather than proving a performance gain. For a useful comparison, run the same larger dataset several times and compare medians.
+Measured on the Linux 6.8 source tree (83,546 text files, 1.40 GB) on a 4-vCPU Intel Xeon @ 2.1 GHz with 16 GB RAM, JDK 21. Everything needed to reproduce it is in [`benchmark/`](benchmark), raw results included.
 
-![Initial benchmark timing chart](docs/benchmark.svg)
+![Search throughput vs. worker threads](docs/benchmark.svg)
+
+**Method.** The engine is timed in-process with [JMH](https://github.com/openjdk/jmh) ([`SearchEngineBenchmark`](benchmark/src/main/java/search/bench/SearchEngineBenchmark.java)): each sample is one complete search, after 5 warm-up searches that let the JIT compile the hot paths and fill the OS page cache, and the chart plots the median of 10 samples. GNU grep and ripgrep are timed by [`compare.py`](benchmark/compare.py) as separate processes, again median of 10 after 3 warm-ups, writing their output to a file so neither can short-circuit on `/dev/null`. All tools search the same files (binary files skipped), and the match counts agree: 19,777 lines for the literal search; 22,669 for the regex (ripgrep: 22,664, a difference in how it treats a few files with invalid UTF-8).
+
+**End-to-end comparison** (wall clock per search, median of 10, warm cache):
+
+| Search | This engine, 4 threads (CLI, incl. JVM start) | This engine, 4 threads (JMH, in-process) | GNU grep 3.11, 1 thread | ripgrep 14.1, 1 thread | ripgrep 14.1, 4 threads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Literal `EXPORT_SYMBOL_GPL` | 3.36 s | 2.33 s | 1.22 s | 0.64 s | 0.21 s |
+| Regex `\b[a-z_]+_lock_irq(save)?\(` | 6.64 s | 5.76 s | 0.95 s | 0.68 s | 0.21 s |
+
+**What the numbers say.**
+
+- **Threads help up to the core count.** Going from 1 to 4 workers makes a search 3.2× faster (literal) and 3.6× faster (regex) on 4 cores. Past 4 there is no further gain: the work is CPU-bound and the extra threads only add scheduling overhead, which is why the default is one thread per core.
+- **The dedicated tools are much faster, and the reasons are known.** grep and ripgrep search raw bytes with SIMD literal scanning and only look at the lines around a candidate match. This engine decodes every line to a Java `String` (it validates UTF-8 so it can report the exact line where a file stops being valid UTF-8) and runs `java.util.regex` on each line. That limits it to about 190 MB/s per core for the literal and 70 MB/s for the regex. Byte-level prefiltering of literals and skipping the per-line decode for ASCII-only blocks are the obvious next steps.
+- **A cold CLI run costs about one extra second** (JVM start-up, JIT warm-up and printing the results). That matters for one-off searches, not for the long-running web server.
+
+Reproduce it (about 30 minutes on 4 cores):
+
+```bash
+benchmark/fetch-linux.sh /tmp/corpus           # downloads and extracts Linux 6.8 from kernel.org
+benchmark/run.sh /tmp/corpus/linux-6.8         # JMH, grep/ripgrep comparison, then redraws docs/benchmark.svg
+```
+
+The run used Ubuntu's `linux-source-6.8.0` package, the same tree plus Ubuntu's patches and one 418 MB prebuilt binary that every tool skips. The CLI's `--benchmark 1,2,4,8 --csv results.csv` option is still there for quick, unscientific comparisons on your own folders.
 
 ## Continuous integration
 
@@ -80,7 +104,7 @@ Pushing a tag that matches the version in `pom.xml` (for example `v1.0.0`) runs 
 
 ## Technologies
 
-Java 17 · Maven · Spring Boot · Server-Sent Events · HTML/CSS/JavaScript · `ExecutorService` · `Callable`/`Future` · `CompletionService` · Java NIO · JDBC · SQLite · JUnit 5 · JaCoCo · GitHub Actions
+Java 17 · Maven · Spring Boot · Server-Sent Events · HTML/CSS/JavaScript · `ExecutorService` · `Callable`/`Future` · `CompletionService` · Java NIO · JDBC · SQLite · JUnit 5 · JMH · JaCoCo · GitHub Actions
 
 ## Project layout
 
@@ -91,6 +115,7 @@ src/main/java/search/web/   Spring Boot REST + SSE API (search jobs, history)
 src/main/resources/static/  Web interface (HTML, CSS, JavaScript)
 src/test/java/search/       Search, cancellation, metrics, error, CLI, database, and web API tests
 .github/workflows/           CI (JDK 17 + 21, coverage) and release pipelines
+benchmark/                  JMH benchmark, grep/ripgrep comparison, chart script and raw results
 docs/                       Benchmark chart and web UI screenshot
 ```
 

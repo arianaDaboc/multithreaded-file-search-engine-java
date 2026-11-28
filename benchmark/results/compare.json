@@ -1,0 +1,85 @@
+{
+  "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+  "threads": 4,
+  "cpus": 4,
+  "machine": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "versions": {
+    "grep": "grep (GNU grep) 3.11",
+    "rg": "ripgrep 14.1.0",
+    "java": "OpenJDK Runtime Environment (build 21.0.13.1+2-1-24.04.1-Ubuntu)"
+  },
+  "results": [
+    {
+      "query": "literal",
+      "tool": "engine CLI (4 threads)",
+      "median_s": 3.364799504000075,
+      "min_s": 3.1450790210001287,
+      "max_s": 3.4614635620000627,
+      "runs": 10,
+      "matching_lines": 19777
+    },
+    {
+      "query": "literal",
+      "tool": "grep -r (1 thread)",
+      "median_s": 1.2149731309999652,
+      "min_s": 1.1407192369999848,
+      "max_s": 1.2781820119998883,
+      "runs": 10,
+      "matching_lines": 19777
+    },
+    {
+      "query": "literal",
+      "tool": "ripgrep (1 thread)",
+      "median_s": 0.6418430874999785,
+      "min_s": 0.5916636469999048,
+      "max_s": 0.6732930329999363,
+      "runs": 10,
+      "matching_lines": 19777
+    },
+    {
+      "query": "literal",
+      "tool": "ripgrep (4 threads)",
+      "median_s": 0.20837058350002735,
+      "min_s": 0.19273856800009526,
+      "max_s": 0.222783292000031,
+      "runs": 10,
+      "matching_lines": 19777
+    },
+    {
+      "query": "regex",
+      "tool": "engine CLI (4 threads)",
+      "median_s": 6.6409100349999335,
+      "min_s": 6.191150298000139,
+      "max_s": 7.30569806099993,
+      "runs": 10,
+      "matching_lines": 22669
+    },
+    {
+      "query": "regex",
+      "tool": "grep -r (1 thread)",
+      "median_s": 0.9536200324999982,
+      "min_s": 0.8083429400001023,
+      "max_s": 1.072417593999944,
+      "runs": 10,
+      "matching_lines": 22669
+    },
+    {
+      "query": "regex",
+      "tool": "ripgrep (1 thread)",
+      "median_s": 0.6795959175000235,
+      "min_s": 0.6113369180000063,
+      "max_s": 0.7270685830001185,
+      "runs": 10,
+      "matching_lines": 22664
+    },
+    {
+      "query": "regex",
+      "tool": "ripgrep (4 threads)",
+      "median_s": 0.21269528599998466,
+      "min_s": 0.2047276740001962,
+      "max_s": 0.22452447299997402,
+      "runs": 10,
+      "matching_lines": 22664
+    }
+  ]
+}

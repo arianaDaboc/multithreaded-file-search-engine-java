@@ -1,0 +1,722 @@
+[
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "literal",
+   "threads": "1"
+  },
+  "primaryMetric": {
+   "score": 7575.3225707,
+   "scoreError": 471.2469418640446,
+   "scoreConfidence": [
+    7104.075628835955,
+    8046.569512564045
+   ],
+   "scorePercentiles": {
+    "0.0": 7034.085303,
+    "50.0": 7498.2643275,
+    "90.0": 8193.345796,
+    "95.0": 8227.506382,
+    "99.0": 8227.506382,
+    "99.9": 8227.506382,
+    "99.99": 8227.506382,
+    "99.999": 8227.506382,
+    "99.9999": 8227.506382,
+    "100.0": 8227.506382
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     7885.900522,
+     7484.580258,
+     7611.678936,
+     7034.085303,
+     7441.428504,
+     7510.108183,
+     7443.821278,
+     7627.695869,
+     8227.506382,
+     7486.420472
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "literal",
+   "threads": "2"
+  },
+  "primaryMetric": {
+   "score": 3970.1965147999995,
+   "scoreError": 187.2413446180737,
+   "scoreConfidence": [
+    3782.955170181926,
+    4157.4378594180735
+   ],
+   "scorePercentiles": {
+    "0.0": 3765.416248,
+    "50.0": 3966.743584,
+    "90.0": 4168.3969153,
+    "95.0": 4174.617067,
+    "99.0": 4174.617067,
+    "99.9": 4174.617067,
+    "99.99": 4174.617067,
+    "99.999": 4174.617067,
+    "99.9999": 4174.617067,
+    "100.0": 4174.617067
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     3985.107258,
+     3952.885617,
+     3765.416248,
+     3980.601551,
+     4112.41555,
+     4071.589496,
+     3862.03948,
+     3923.642848,
+     3873.650033,
+     4174.617067
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "literal",
+   "threads": "4"
+  },
+  "primaryMetric": {
+   "score": 2427.512136,
+   "scoreError": 307.2196981962047,
+   "scoreConfidence": [
+    2120.292437803795,
+    2734.7318341962045
+   ],
+   "scorePercentiles": {
+    "0.0": 2253.172584,
+    "50.0": 2328.0307005000004,
+    "90.0": 2794.2655191,
+    "95.0": 2802.486896,
+    "99.0": 2802.486896,
+    "99.9": 2802.486896,
+    "99.99": 2802.486896,
+    "99.999": 2802.486896,
+    "99.9999": 2802.486896,
+    "100.0": 2802.486896
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     2802.486896,
+     2268.930915,
+     2253.172584,
+     2323.34961,
+     2720.273127,
+     2589.423278,
+     2332.711791,
+     2283.839685,
+     2275.587513,
+     2425.345961
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "literal",
+   "threads": "8"
+  },
+  "primaryMetric": {
+   "score": 2620.2000746999997,
+   "scoreError": 69.37446265329906,
+   "scoreConfidence": [
+    2550.825612046701,
+    2689.5745373532986
+   ],
+   "scorePercentiles": {
+    "0.0": 2567.319182,
+    "50.0": 2606.212892,
+    "90.0": 2705.6424468,
+    "95.0": 2709.453744,
+    "99.0": 2709.453744,
+    "99.9": 2709.453744,
+    "99.99": 2709.453744,
+    "99.999": 2709.453744,
+    "99.9999": 2709.453744,
+    "100.0": 2709.453744
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     2586.262945,
+     2586.478347,
+     2580.77106,
+     2567.319182,
+     2654.150401,
+     2606.482267,
+     2709.453744,
+     2605.943517,
+     2671.340772,
+     2633.798512
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "literal",
+   "threads": "16"
+  },
+  "primaryMetric": {
+   "score": 2523.1134078,
+   "scoreError": 126.00334817793767,
+   "scoreConfidence": [
+    2397.110059622062,
+    2649.116755977938
+   ],
+   "scorePercentiles": {
+    "0.0": 2423.71361,
+    "50.0": 2503.022407,
+    "90.0": 2678.7981459,
+    "95.0": 2687.557108,
+    "99.0": 2687.557108,
+    "99.9": 2687.557108,
+    "99.99": 2687.557108,
+    "99.999": 2687.557108,
+    "99.9999": 2687.557108,
+    "100.0": 2687.557108
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     2499.814497,
+     2499.402676,
+     2423.71361,
+     2447.399266,
+     2506.230317,
+     2561.377217,
+     2599.967487,
+     2431.151422,
+     2687.557108,
+     2574.520478
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "regex",
+   "threads": "1"
+  },
+  "primaryMetric": {
+   "score": 20527.210395399998,
+   "scoreError": 961.8099766831068,
+   "scoreConfidence": [
+    19565.40041871689,
+    21489.020372083105
+   ],
+   "scorePercentiles": {
+    "0.0": 19422.368987,
+    "50.0": 20510.510260000003,
+    "90.0": 21476.5178681,
+    "95.0": 21509.570202,
+    "99.0": 21509.570202,
+    "99.9": 21509.570202,
+    "99.99": 21509.570202,
+    "99.999": 21509.570202,
+    "99.9999": 21509.570202,
+    "100.0": 21509.570202
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     19422.368987,
+     19819.728781,
+     21179.046863,
+     21509.570202,
+     20583.655771,
+     20332.882309,
+     20887.941012,
+     20130.722292,
+     20968.822988,
+     20437.364749
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "regex",
+   "threads": "2"
+  },
+  "primaryMetric": {
+   "score": 10797.382732400001,
+   "scoreError": 528.8575644243891,
+   "scoreConfidence": [
+    10268.525167975613,
+    11326.24029682439
+   ],
+   "scorePercentiles": {
+    "0.0": 10169.955979,
+    "50.0": 10773.015773,
+    "90.0": 11350.729269200001,
+    "95.0": 11371.971083,
+    "99.0": 11371.971083,
+    "99.9": 11371.971083,
+    "99.99": 11371.971083,
+    "99.999": 11371.971083,
+    "99.9999": 11371.971083,
+    "100.0": 11371.971083
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     10820.283198,
+     10571.964554,
+     11016.109004,
+     11371.971083,
+     10559.761929,
+     11159.552945,
+     10995.869559,
+     10582.610725,
+     10725.748348,
+     10169.955979
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "regex",
+   "threads": "4"
+  },
+  "primaryMetric": {
+   "score": 5756.174158699999,
+   "scoreError": 265.890143966592,
+   "scoreConfidence": [
+    5490.284014733406,
+    6022.064302666591
+   ],
+   "scorePercentiles": {
+    "0.0": 5427.772754,
+    "50.0": 5758.7964235,
+    "90.0": 5993.3526071,
+    "95.0": 5996.4342,
+    "99.0": 5996.4342,
+    "99.9": 5996.4342,
+    "99.99": 5996.4342,
+    "99.999": 5996.4342,
+    "99.9999": 5996.4342,
+    "100.0": 5996.4342
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     5965.618271,
+     5827.606427,
+     5996.4342,
+     5648.062676,
+     5601.835712,
+     5729.189618,
+     5677.782557,
+     5899.036143,
+     5788.403229,
+     5427.772754
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "regex",
+   "threads": "8"
+  },
+  "primaryMetric": {
+   "score": 5925.013858,
+   "scoreError": 410.0016837165252,
+   "scoreConfidence": [
+    5515.012174283475,
+    6335.015541716525
+   ],
+   "scorePercentiles": {
+    "0.0": 5646.994551,
+    "50.0": 5856.278775,
+    "90.0": 6513.0910227,
+    "95.0": 6553.792071,
+    "99.0": 6553.792071,
+    "99.9": 6553.792071,
+    "99.99": 6553.792071,
+    "99.999": 6553.792071,
+    "99.9999": 6553.792071,
+    "100.0": 6553.792071
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     5973.224329,
+     6553.792071,
+     6146.781588,
+     6007.851593,
+     5902.885197,
+     5807.274881,
+     5809.672353,
+     5646.994551,
+     5664.061798,
+     5737.600219
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ },
+ {
+  "jmhVersion": "1.37",
+  "benchmark": "search.bench.SearchEngineBenchmark.search",
+  "mode": "ss",
+  "threads": 1,
+  "forks": 1,
+  "jvm": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+  "jvmArgs": [
+   "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+   "-Djavax.net.ssl.trustStoreType=JKS",
+   "-Dhttps.proxyHost=127.0.0.1",
+   "-Dhttps.proxyPort=38251",
+   "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+   "-Djdk.http.auth.tunneling.disabledSchemes=",
+   "-Djdk.http.auth.proxying.disabledSchemes=",
+   "-XX:+UnlockDiagnosticVMOptions",
+   "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+   "-Xms2g",
+   "-Xmx2g",
+   "-XX:+UseParallelGC"
+  ],
+  "jdkVersion": "21.0.13.1",
+  "vmName": "OpenJDK 64-Bit Server VM",
+  "vmVersion": "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "warmupIterations": 5,
+  "warmupTime": "single-shot",
+  "warmupBatchSize": 1,
+  "measurementIterations": 10,
+  "measurementTime": "single-shot",
+  "measurementBatchSize": 1,
+  "params": {
+   "corpus": "/home/user/corpus/linux/linux-source-6.8.0",
+   "query": "regex",
+   "threads": "16"
+  },
+  "primaryMetric": {
+   "score": 5700.2151307,
+   "scoreError": 353.3568727319684,
+   "scoreConfidence": [
+    5346.858257968032,
+    6053.572003431968
+   ],
+   "scorePercentiles": {
+    "0.0": 5347.001144,
+    "50.0": 5708.180641,
+    "90.0": 6083.015179999999,
+    "95.0": 6091.956482,
+    "99.0": 6091.956482,
+    "99.9": 6091.956482,
+    "99.99": 6091.956482,
+    "99.999": 6091.956482,
+    "99.9999": 6091.956482,
+    "100.0": 6091.956482
+   },
+   "scoreUnit": "ms/op",
+   "rawData": [
+    [
+     5638.812649,
+     5501.261116,
+     5347.001144,
+     5708.312353,
+     5816.885011,
+     5708.048929,
+     5448.373186,
+     5738.956975,
+     6002.543462,
+     6091.956482
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ }
+]
