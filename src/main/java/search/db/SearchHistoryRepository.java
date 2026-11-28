@@ -112,4 +112,43 @@ public final class SearchHistoryRepository {
         }
         return List.copyOf(runs);
     }
+
+    /** Loads the matching files and lines saved for one run, ordered by path and line number. */
+    public List<SavedMatchedFile> findMatches(long runId) throws SQLException {
+        String sql = """
+                SELECT f.id AS file_id, f.relative_path, f.occurrences AS file_occurrences,
+                       l.line_number, l.occurrences AS line_occurrences, l.line_text
+                FROM matched_files f
+                LEFT JOIN line_matches l ON l.matched_file_id = f.id
+                WHERE f.search_run_id = ?
+                ORDER BY f.relative_path, l.line_number
+                """;
+        List<SavedMatchedFile> files = new ArrayList<>();
+        try (Connection connection = database.openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, runId);
+            try (ResultSet rows = statement.executeQuery()) {
+                long currentId = -1;
+                String path = null;
+                long occurrences = 0;
+                List<SearchResult.LineMatch> lines = new ArrayList<>();
+                while (rows.next()) {
+                    long fileId = rows.getLong("file_id");
+                    if (fileId != currentId) {
+                        if (path != null) files.add(new SavedMatchedFile(path, occurrences, lines));
+                        currentId = fileId;
+                        path = rows.getString("relative_path");
+                        occurrences = rows.getLong("file_occurrences");
+                        lines = new ArrayList<>();
+                    }
+                    String text = rows.getString("line_text");
+                    if (text != null) {
+                        lines.add(new SearchResult.LineMatch(rows.getLong("line_number"), text,
+                                rows.getInt("line_occurrences")));
+                    }
+                }
+                if (path != null) files.add(new SavedMatchedFile(path, occurrences, lines));
+            }
+        }
+        return List.copyOf(files);
+    }
 }
