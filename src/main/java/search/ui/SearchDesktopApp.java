@@ -166,7 +166,7 @@ public final class SearchDesktopApp extends Application {
 
         searchButton.getStyleClass().add("primary-button");
         searchButton.setPrefWidth(150);
-        searchButton.setOnAction(event -> startSearch());
+        searchButton.setOnAction(event -> { if (activeSearchControl == null) startSearch(); else stopSearch(); });
         queryField.setOnAction(event -> startSearch());
 
         threadSpinner.setEditable(true);
@@ -389,7 +389,7 @@ public final class SearchDesktopApp extends Application {
     }
 
     private void startSearch() {
-        if (searchButton.isDisabled()) return;
+        if (activeSearchControl != null || searchButton.isDisabled()) return;
         String query = queryField.getText().trim();
         String directory = directoryField.getText().trim();
         if (query.isEmpty()) { statusLabel.setText("Enter a query to start searching."); queryField.requestFocus(); return; }
@@ -409,14 +409,13 @@ public final class SearchDesktopApp extends Application {
         Path databasePath = Path.of(databaseField.getText().isBlank() ? "search-history.db" : databaseField.getText().trim());
         AtomicReference<SearchControl> controlRef = new AtomicReference<>();
         SearchControl control = new SearchControl(progress -> Platform.runLater(() -> {
-            if (activeSearchControl == controlRef.get()) {
+            if (activeSearchControl == controlRef.get() && !controlRef.get().isCancellationRequested()) {
                 statusLabel.setText("Scanning files… " + progress.filesScanned() + " / " + progress.filesDiscovered());
             }
         }));
         controlRef.set(control);
         activeSearchControl = control;
-        searchButton.setDisable(true);
-        searchButton.setText("Searching…");
+        searchButton.setText("Stop search");
         statusLabel.setText("Scanning files with " + workers + " worker thread(s)…");
         Task<SearchOutcome> task = new Task<>() {
             @Override protected SearchOutcome call() throws Exception {
@@ -441,6 +440,16 @@ public final class SearchDesktopApp extends Application {
             finishSearchControls();
         });
         searchExecutor.submit(task);
+    }
+
+    /** The search button doubles as a Stop button while a search runs; completed results are kept. */
+    private void stopSearch() {
+        SearchControl control = activeSearchControl;
+        if (control == null || control.isCancellationRequested()) return;
+        searchButton.setDisable(true);
+        searchButton.setText("Stopping…");
+        statusLabel.setText("Stopping search; finishing files already in progress…");
+        control.cancel();
     }
 
     private void finishSearchControls() {

@@ -7,8 +7,9 @@ A Java application that searches text recursively through local files. It runs f
 - Searches literal text or Java regular expressions, with optional case-insensitive matching.
 - Filters by file extension and skips selected directories.
 - Reports matching files, line numbers, occurrences, and scan statistics.
-- Cancels an active search from the desktop UI or with `Ctrl+C` in the CLI. Completed results remain available; partial runs are not saved as completed history.
+- Cancels an active search from the desktop UI (the search button becomes **Stop search** while running) or with `Ctrl+C` in the CLI. Completed results remain available; partial runs are not saved as completed history.
 - Continues after unreadable files and reports the path and reason, including invalid UTF-8.
+- Skips binary files (a NUL byte in the first 8 KB) and stores at most 500 characters of each matching line.
 - Benchmarks worker counts and exports measurements as CSV.
 - Saves completed searches and their matching lines to a local SQLite database.
 
@@ -25,7 +26,9 @@ A Java application that searches text recursively through local files. It runs f
 
 Each worker reads one file and returns its own result. Workers do not write to a shared result list: the coordinating thread collects and sorts completed results. On cancellation, the engine stops submitting tasks, cancels outstanding futures, interrupts workers, and shuts down the pool.
 
-Unreadable files do not stop the rest of the search. The report includes each affected path and reason. Invalid UTF-8 is reported instead of being silently replaced.
+Unreadable files do not stop the rest of the search. The report includes each affected path and reason. Invalid UTF-8 is reported with the line where decoding stopped, instead of being silently replaced, and matches found earlier in that file are kept. Regular expressions that can match empty text (such as `x*` or `^`) are rejected because they would count every position as a match.
+
+Only unfinished tasks are tracked, so memory stays bounded by the in-flight limit rather than by the number of files. Cancellation interrupts the coordinating thread only while the search is running, and any leftover interrupt is cleared before `search` returns.
 
 ## Metrics
 

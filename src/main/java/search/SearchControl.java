@@ -7,7 +7,8 @@ import java.util.function.Consumer;
 public final class SearchControl {
     private final AtomicBoolean cancellationRequested = new AtomicBoolean();
     private final Consumer<SearchProgress> progressListener;
-    private volatile Thread coordinator;
+    private final Object coordinatorLock = new Object();
+    private Thread coordinator;
 
     public SearchControl() {
         this(progress -> { });
@@ -23,16 +24,20 @@ public final class SearchControl {
 
     /** Requests cancellation and wakes the coordinator if it is waiting for a worker. */
     public void cancel() {
-        if (cancellationRequested.compareAndSet(false, true)) {
-            Thread runningCoordinator = coordinator;
-            if (runningCoordinator != null && runningCoordinator != Thread.currentThread()) {
-                runningCoordinator.interrupt();
+        // The lock makes "check the coordinator, then interrupt it" atomic with unbinding, so a late
+        // cancel can never interrupt the caller's thread after the search has already returned.
+        synchronized (coordinatorLock) {
+            if (cancellationRequested.compareAndSet(false, true)
+                    && coordinator != null && coordinator != Thread.currentThread()) {
+                coordinator.interrupt();
             }
         }
     }
 
     void bindCoordinator(Thread thread) {
-        coordinator = thread;
+        synchronized (coordinatorLock) {
+            coordinator = thread;
+        }
     }
 
     void reportProgress(int filesDiscovered, int filesScanned) {

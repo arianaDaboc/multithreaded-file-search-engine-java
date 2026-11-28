@@ -141,6 +141,7 @@ public final class Main {
                 report.filesScanned(), report.results().size(), report.occurrences(), report.linesScanned(),
                 formatBytes(report.bytesScanned()), report.elapsedSeconds(), report.filesPerSecond(),
                 report.averageFileSeconds() * 1_000, report.errorCount(), threads);
+        if (report.binaryFilesSkipped() > 0) System.out.println("Binary files skipped: " + report.binaryFilesSkipped());
         if (report.cancelled()) System.out.println("Search cancelled; showing completed results.");
         for (SearchResult result : report.results()) {
             System.out.println("\n" + config.root().relativize(result.file()) + " (" + result.occurrences() + " occurrences)");
