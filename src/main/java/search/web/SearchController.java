@@ -20,17 +20,23 @@ import java.util.List;
 @RequestMapping("/api")
 class SearchController {
     private final SearchJobService searches;
+    private final DemoMode demo;
 
-    SearchController(SearchJobService searches) {
+    SearchController(SearchJobService searches, DemoMode demo) {
         this.searches = searches;
+        this.demo = demo;
     }
 
     @GetMapping("/defaults")
     SearchViews.Defaults defaults() {
-        return new SearchViews.Defaults(Path.of("").toAbsolutePath().toString(),
-                Math.max(1, Runtime.getRuntime().availableProcessors()),
+        int cpus = Math.max(1, Runtime.getRuntime().availableProcessors());
+        if (demo.enabled()) {
+            return new SearchViews.Defaults("", Math.min(cpus, demo.maxThreads()), List.of(), List.of(".git"),
+                    new SearchViews.Demo(demo.corpusLabel(), demo.folders(), demo.maxThreads(), demo.timeoutSeconds()));
+        }
+        return new SearchViews.Defaults(Path.of("").toAbsolutePath().toString(), cpus,
                 List.of("java", "txt", "md", "json", "xml", "py", "js", "cpp"),
-                List.of(".git", "target", "node_modules"));
+                List.of(".git", "target", "node_modules"), null);
     }
 
     @PostMapping("/searches")

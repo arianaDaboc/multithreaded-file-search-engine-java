@@ -203,4 +203,29 @@ class SearchEngineTest {
         assertEquals(List.of(1L, 2L, 3L), report.results().get(0).matches().stream()
                 .map(SearchResult.LineMatch::lineNumber).toList());
     }
+
+    @Test void cancelStopsACatastrophicallyBacktrackingRegexWhenMatchingIsInterruptible() throws Exception {
+        Files.writeString(temp.resolve("evil.txt"), "a".repeat(40) + "!\n");
+        SearchEngine engine = new SearchEngine(new SearchConfig(temp, "((a+)+)+b", true, Set.of(), Set.of(), true), true);
+        SearchControl control = new SearchControl();
+        Thread canceller = new Thread(() -> {
+            try { Thread.sleep(300); } catch (InterruptedException ignored) { }
+            control.cancel();
+        });
+        canceller.start();
+
+        long started = System.nanoTime();
+        SearchEngine.SearchReport report = engine.search(1, control);
+        canceller.join();
+
+        assertTrue(report.cancelled());
+        assertTrue(System.nanoTime() - started < 5_000_000_000L, "the runaway match did not stop");
+    }
+
+    @Test void interruptibleMatchingFindsTheSameMatches() throws Exception {
+        Files.writeString(temp.resolve("a.txt"), "spin_lock_irqsave(&x); raw_spin_lock_irq(&y);\n".repeat(2_000));
+        SearchConfig config = new SearchConfig(temp, "\\b[a-z_]+_lock_irq(save)?\\(", true, Set.of(), Set.of(), true);
+        assertEquals(new SearchEngine(config).search(2).occurrences(), new SearchEngine(config, true).search(2).occurrences());
+        assertEquals(4_000, new SearchEngine(config, true).search(2).occurrences());
+    }
 }

@@ -8,7 +8,7 @@ import java.util.List;
 
 /** The form submitted by the browser to start a search. */
 public record SearchRequest(
-        @NotBlank(message = "Choose a directory to search.") String root,
+        String root, // blank is allowed in demo mode (the whole corpus); checked in SearchJobService
         @NotBlank(message = "Enter text to search for.") String query,
         boolean ignoreCase,
         boolean regex,

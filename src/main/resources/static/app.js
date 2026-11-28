@@ -5,7 +5,7 @@ const fmt = new Intl.NumberFormat();
 const FORM_KEY = 'file-search.form';
 const AUTO_EXPAND = 3;
 
-const state = { jobId: null, source: null, matches: [], occurrences: 0, highlighter: null, running: false };
+const state = { jobId: null, source: null, matches: [], occurrences: 0, highlighter: null, running: false, demo: null };
 
 // ---------- tabs ----------
 document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => showPage(tab.dataset.page)));
@@ -21,12 +21,38 @@ function showPage(name) {
   if (name === 'history') loadHistory();
 }
 
+// ---------- live demo ----------
+/** The public demo searches one bundled folder tree: swap the path box for a folder picker and hide history. */
+function setUpDemo(d) {
+  state.demo = d.demo;
+  $('demo-banner').hidden = false;
+  $('demo-corpus').textContent = d.demo.corpus;
+  $('root-field').hidden = true;
+  $('root').required = false;
+  $('demo-root-field').hidden = false;
+  const select = $('demo-root');
+  select.replaceChildren(new Option('Everything', ''), ...d.demo.folders.map((f) => new Option(f + '/', f)));
+  $('save-field').hidden = true;
+  $('saveHistory').checked = false;
+  document.querySelector('.tab[data-page="history"]').hidden = true;
+  $('threads').max = d.demo.maxThreads;
+  $('threads').value = d.threads;
+  $('extensions').value = 'c,h';
+  $('excluded').value = d.excludedDirectories.join(',');
+  $('query').value = 'EXPORT_SYMBOL_GPL';
+  $('query').placeholder = 'spin_lock, \\bstruct \\w+_ops\\b, …';
+}
+
 // ---------- form ----------
 const fields = ['root', 'query', 'extensions', 'excluded', 'threads'];
 const checks = ['ignoreCase', 'regex', 'saveHistory'];
 
 async function initForm() {
   const saved = JSON.parse(localStorage.getItem(FORM_KEY) || 'null');
+  try {
+    const d = await api('GET', '/api/defaults');
+    if (d.demo) { setUpDemo(d); return; }
+  } catch (e) { /* the form still works without defaults */ }
   if (saved) {
     fields.forEach((f) => { if (saved[f] !== undefined) $(f).value = saved[f]; });
     checks.forEach((c) => { if (saved[c] !== undefined) $(c).checked = saved[c]; });
@@ -44,6 +70,7 @@ async function initForm() {
 }
 
 function saveForm() {
+  if (state.demo) return; // demo visitors get fresh defaults each time
   const values = {};
   fields.forEach((f) => { values[f] = $(f).value; });
   checks.forEach((c) => { values[c] = $(c).checked; });
@@ -71,7 +98,7 @@ $('search-form').addEventListener('submit', async (event) => {
 
 function formRequest() {
   return {
-    root: $('root').value.trim(),
+    root: state.demo ? $('demo-root').value : $('root').value.trim(),
     query: $('query').value,
     ignoreCase: $('ignoreCase').checked,
     regex: $('regex').checked,
@@ -92,7 +119,7 @@ function setRunning(running) {
   const button = $('search-button');
   button.textContent = running ? 'Stop search' : 'Search files';
   button.classList.toggle('stop', running);
-  fields.concat(checks).forEach((f) => { $(f).disabled = running; });
+  fields.concat(checks, ['demo-root']).forEach((f) => { $(f).disabled = running; });
 }
 
 async function stopSearch() {

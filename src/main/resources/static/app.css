@@ -137,3 +137,16 @@ td.query { font-family: var(--mono); max-width: 320px; overflow: hidden; text-ov
 .num { text-align: right; }
 tbody tr { cursor: pointer; }
 tbody tr:hover, tbody tr.selected { background: var(--panel-2); }
+
+.demo-banner {
+  display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 16px;
+  padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--muted); font-size: 13px;
+}
+.demo-banner strong { color: var(--text); }
+.demo-banner a { color: var(--accent-2); }
+.field select {
+  width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); color: inherit;
+  background: var(--panel-2); outline: none; font-family: var(--mono); font-size: 13px;
+}
+.field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,140,255,.2); }

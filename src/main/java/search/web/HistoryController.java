@@ -15,9 +15,11 @@ import java.util.List;
 @RequestMapping("/api/history")
 class HistoryController {
     private final SearchHistoryRepository history;
+    private final DemoMode demo;
 
-    HistoryController(SearchHistoryRepository history) {
+    HistoryController(SearchHistoryRepository history, DemoMode demo) {
         this.history = history;
+        this.demo = demo;
     }
 
     record Run(long id, String createdAt, String query, int threads, int filesScanned, int filesMatched,
@@ -32,11 +34,13 @@ class HistoryController {
 
     @GetMapping
     List<Run> latest(@RequestParam(defaultValue = "50") int limit) throws SQLException {
+        if (demo.enabled()) return List.of(); // the public demo keeps no history
         return history.findLatest(Math.min(limit, 500)).stream().map(Run::of).toList();
     }
 
     @GetMapping("/{id}/matches")
     List<SearchViews.FileMatch> matches(@PathVariable long id) throws SQLException {
+        if (demo.enabled()) return List.of();
         return history.findMatches(id).stream().map(SearchViews.FileMatch::of).toList();
     }
 }
