@@ -10,7 +10,10 @@ public record SearchConfig(Path root, String query, boolean caseSensitive, Set<S
         extensions = extensions.stream().map(s -> s.startsWith(".") ? s.toLowerCase() : "." + s.toLowerCase()).collect(java.util.stream.Collectors.toUnmodifiableSet());
         excludedDirectories = Set.copyOf(excludedDirectories);
         if (query.isEmpty()) throw new IllegalArgumentException("Query cannot be empty.");
-        if (regex) Pattern.compile(query, caseSensitive ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        if (regex && Pattern.compile(query, caseSensitive ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
+                .matcher("").find()) {
+            throw new IllegalArgumentException("Regular expression must not match empty text: " + query);
+        }
     }
 
     public SearchConfig(Path root, String query, boolean caseSensitive, Set<String> extensions) {

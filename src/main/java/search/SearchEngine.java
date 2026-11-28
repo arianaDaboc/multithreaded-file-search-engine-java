@@ -1,9 +1,10 @@
 package search;
 
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
@@ -17,7 +18,9 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletionService;
@@ -31,6 +34,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class SearchEngine {
+    /** Longest line text kept per match; longer lines are shortened for memory, display, and storage. */
+    public static final int MAX_STORED_LINE_LENGTH = 500;
+    /** Bytes inspected at the start of a file to decide whether it is binary. */
+    static final int BINARY_SNIFF_BYTES = 8_192;
+
     private final SearchConfig config;
     private final Pattern pattern;
 
@@ -64,7 +72,8 @@ public final class SearchEngine {
         MutableMetrics metrics = new MutableMetrics();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CompletionService<FileOutcome> completed = new ExecutorCompletionService<>(pool);
-        List<Future<FileOutcome>> futures = new ArrayList<>();
+        // Only unfinished tasks are tracked, so memory stays bounded by maxInFlight, not by folder size.
+        Set<Future<FileOutcome>> inFlight = new HashSet<>();
         int submitted = 0;
         int received = 0;
         int maxInFlight = Math.max(threads * 4, 16);
@@ -74,17 +83,17 @@ public final class SearchEngine {
             for (Path file : files) {
                 if (control.isCancellationRequested()) break;
                 Future<FileOutcome> future = completed.submit((Callable<FileOutcome>) () -> scan(file));
-                futures.add(future);
+                inFlight.add(future);
                 submitted++;
                 if (submitted - received >= maxInFlight) {
-                    collect(completed.take(), results, errors, metrics);
+                    collect(takeNext(completed, inFlight), results, errors, metrics);
                     received++;
                     control.reportProgress(files.size(), received);
                 }
             }
 
             while (!control.isCancellationRequested() && received < submitted) {
-                collect(completed.take(), results, errors, metrics);
+                collect(takeNext(completed, inFlight), results, errors, metrics);
                 received++;
                 control.reportProgress(files.size(), received);
             }
@@ -96,7 +105,7 @@ public final class SearchEngine {
         } finally {
             boolean cancelled = control.isCancellationRequested();
             if (cancelled) {
-                for (Future<FileOutcome> future : futures) future.cancel(true);
+                for (Future<FileOutcome> future : inFlight) future.cancel(true);
                 pool.shutdownNow();
             } else {
                 pool.shutdown();
@@ -108,6 +117,9 @@ public final class SearchEngine {
                 if (!control.isCancellationRequested()) interruptedExternally = true;
             }
             control.bindCoordinator(null);
+            // A cancel() may have interrupted this thread just before unbinding; that interrupt belongs
+            // to the search, so clear it rather than leak it into the caller's next blocking call.
+            if (control.isCancellationRequested() && !interruptedExternally) Thread.interrupted();
         }
 
         if (interruptedExternally) {
@@ -119,7 +131,14 @@ public final class SearchEngine {
         long occurrences = results.stream().mapToLong(SearchResult::occurrences).sum();
         return new SearchReport(received, results, occurrences, errors, System.nanoTime() - started,
                 control.isCancellationRequested(), metrics.linesScanned, metrics.bytesScanned,
-                metrics.totalFileProcessingNanos);
+                metrics.totalFileProcessingNanos, metrics.binaryFilesSkipped);
+    }
+
+    private static Future<FileOutcome> takeNext(CompletionService<FileOutcome> completed,
+                                                Set<Future<FileOutcome>> inFlight) throws InterruptedException {
+        Future<FileOutcome> future = completed.take();
+        inFlight.remove(future);
+        return future;
     }
 
     private void collect(Future<FileOutcome> future, List<SearchResult> results, List<SearchError> errors,
@@ -132,6 +151,7 @@ public final class SearchEngine {
             metrics.linesScanned += outcome.linesScanned();
             metrics.bytesScanned += outcome.bytesRead();
             metrics.totalFileProcessingNanos += outcome.processingNanos();
+            if (outcome.binary()) metrics.binaryFilesSkipped++;
         } catch (CancellationException ignored) {
             // A cancelled file task has no result to aggregate.
         } catch (ExecutionException e) {
@@ -177,26 +197,42 @@ public final class SearchEngine {
                     .onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT);
             input = new CountingInputStream(Files.newInputStream(file));
-            try (BufferedReader reader = new BufferedReader(new java.io.InputStreamReader(input, decoder))) {
+            try (LineReader reader = new LineReader(input, decoder)) {
+                if (reader.looksBinary()) {
+                    return new FileOutcome(null, null, 0, input.bytesRead(), System.nanoTime() - started, true);
+                }
                 String line;
                 while (!Thread.currentThread().isInterrupted() && (line = reader.readLine()) != null) {
                     lineNumber++;
                     int found = countOccurrences(line);
                     if (found > 0) {
-                        matches.add(new SearchResult.LineMatch(lineNumber, line, found));
+                        matches.add(new SearchResult.LineMatch(lineNumber, shorten(line), found));
                         count += found;
                     }
                 }
             }
-            return new FileOutcome(count == 0 ? null : new SearchResult(file, matches, count), null,
-                    lineNumber, input.bytesRead(), System.nanoTime() - started);
+            return new FileOutcome(toResult(file, matches, count), null,
+                    lineNumber, input.bytesRead(), System.nanoTime() - started, false);
         } catch (CharacterCodingException e) {
-            return new FileOutcome(null, new SearchError(file, "File is not valid UTF-8."),
-                    lineNumber, bytesRead(input), System.nanoTime() - started);
+            // Keep the matches found before the bad bytes, and report where decoding stopped.
+            return new FileOutcome(toResult(file, matches, count),
+                    new SearchError(file, "File is not valid UTF-8 after line " + lineNumber + "."),
+                    lineNumber, bytesRead(input), System.nanoTime() - started, false);
         } catch (IOException | SecurityException e) {
-            return new FileOutcome(null, new SearchError(file, describeError(e)),
-                    lineNumber, bytesRead(input), System.nanoTime() - started);
+            return new FileOutcome(toResult(file, matches, count), new SearchError(file, describeError(e)),
+                    lineNumber, bytesRead(input), System.nanoTime() - started, false);
         }
+    }
+
+    private static SearchResult toResult(Path file, List<SearchResult.LineMatch> matches, long count) {
+        return count == 0 ? null : new SearchResult(file, matches, count);
+    }
+
+    static String shorten(String line) {
+        if (line.length() <= MAX_STORED_LINE_LENGTH) return line;
+        int end = MAX_STORED_LINE_LENGTH;
+        if (Character.isHighSurrogate(line.charAt(end - 1))) end--;
+        return line.substring(0, end) + "…";
     }
 
     private long bytesRead(CountingInputStream input) {
@@ -213,17 +249,98 @@ public final class SearchEngine {
     private int countOccurrences(String line) {
         Matcher matcher = pattern.matcher(line);
         int count = 0;
-        while (matcher.find()) count++;
+        while (matcher.find()) {
+            if (matcher.end() > matcher.start()) count++; // empty matches (e.g. lookarounds) are not occurrences
+        }
         return count;
     }
 
     private record FileOutcome(SearchResult result, SearchError error, long linesScanned,
-                               long bytesRead, long processingNanos) { }
+                               long bytesRead, long processingNanos, boolean binary) { }
 
     private static final class MutableMetrics {
         private long linesScanned;
         private long bytesScanned;
         private long totalFileProcessingNanos;
+        private int binaryFilesSkipped;
+    }
+
+    /**
+     * Splits a stream into lines at the byte level and decodes each line on its own, so invalid UTF-8 is
+     * reported at the line where it occurs instead of failing a whole read-ahead chunk, and the matches
+     * found before it are kept. Lines end in \n or \r\n.
+     */
+    static final class LineReader implements AutoCloseable {
+        private final InputStream input;
+        private final CharsetDecoder decoder;
+        private final byte[] buffer = new byte[64 * 1024];
+        private final ByteArrayOutputStream carry = new ByteArrayOutputStream(256);
+        private int position;
+        private int limit;
+        private boolean started;
+
+        LineReader(InputStream input, CharsetDecoder decoder) {
+            this.input = input;
+            this.decoder = decoder;
+        }
+
+        /** Treats a file as binary when its first bytes contain a NUL, the same heuristic grep and git use. */
+        boolean looksBinary() throws IOException {
+            fillFirst();
+            int end = Math.min(limit, BINARY_SNIFF_BYTES);
+            for (int i = 0; i < end; i++) if (buffer[i] == 0) return true;
+            return false;
+        }
+
+        String readLine() throws IOException {
+            fillFirst();
+            while (true) {
+                if (position == limit) {
+                    int read = input.read(buffer, 0, buffer.length);
+                    if (read <= 0) {
+                        if (carry.size() == 0) return null;
+                        String last = decodeCarry();
+                        carry.reset();
+                        return last;
+                    }
+                    position = 0;
+                    limit = read;
+                }
+                for (int i = position; i < limit; i++) {
+                    if (buffer[i] != '\n') continue;
+                    String line;
+                    if (carry.size() == 0) {
+                        line = decode(buffer, position, i - position);
+                    } else {
+                        carry.write(buffer, position, i - position);
+                        line = decodeCarry();
+                        carry.reset();
+                    }
+                    position = i + 1;
+                    return line;
+                }
+                carry.write(buffer, position, limit - position);
+                position = limit;
+            }
+        }
+
+        private void fillFirst() throws IOException {
+            if (started) return;
+            started = true;
+            limit = input.readNBytes(buffer, 0, buffer.length);
+        }
+
+        private String decodeCarry() throws CharacterCodingException {
+            byte[] bytes = carry.toByteArray();
+            return decode(bytes, 0, bytes.length);
+        }
+
+        private String decode(byte[] bytes, int offset, int length) throws CharacterCodingException {
+            if (length > 0 && bytes[offset + length - 1] == '\r') length--;
+            return decoder.reset().decode(ByteBuffer.wrap(bytes, offset, length)).toString();
+        }
+
+        @Override public void close() throws IOException { input.close(); }
     }
 
     private static final class CountingInputStream extends FilterInputStream {
@@ -248,10 +365,18 @@ public final class SearchEngine {
 
     public record SearchReport(int filesScanned, List<SearchResult> results, long occurrences,
                                List<SearchError> errors, long elapsedNanos, boolean cancelled,
-                               long linesScanned, long bytesScanned, long totalFileProcessingNanos) {
+                               long linesScanned, long bytesScanned, long totalFileProcessingNanos,
+                               int binaryFilesSkipped) {
         public SearchReport {
             results = List.copyOf(results);
             errors = List.copyOf(errors);
+        }
+
+        public SearchReport(int filesScanned, List<SearchResult> results, long occurrences,
+                            List<SearchError> errors, long elapsedNanos, boolean cancelled,
+                            long linesScanned, long bytesScanned, long totalFileProcessingNanos) {
+            this(filesScanned, results, occurrences, errors, elapsedNanos, cancelled, linesScanned,
+                    bytesScanned, totalFileProcessingNanos, 0);
         }
 
         public SearchReport(int filesScanned, List<SearchResult> results, long occurrences,
