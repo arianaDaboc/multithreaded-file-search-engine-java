@@ -86,14 +86,14 @@ public final class SearchEngine {
                 inFlight.add(future);
                 submitted++;
                 if (submitted - received >= maxInFlight) {
-                    collect(takeNext(completed, inFlight), results, errors, metrics);
+                    collect(takeNext(completed, inFlight), results, errors, metrics, control);
                     received++;
                     control.reportProgress(files.size(), received);
                 }
             }
 
             while (!control.isCancellationRequested() && received < submitted) {
-                collect(takeNext(completed, inFlight), results, errors, metrics);
+                collect(takeNext(completed, inFlight), results, errors, metrics, control);
                 received++;
                 control.reportProgress(files.size(), received);
             }
@@ -142,11 +142,14 @@ public final class SearchEngine {
     }
 
     private void collect(Future<FileOutcome> future, List<SearchResult> results, List<SearchError> errors,
-                         MutableMetrics metrics)
+                         MutableMetrics metrics, SearchControl control)
             throws InterruptedException {
         try {
             FileOutcome outcome = future.get();
-            if (outcome.result() != null) results.add(outcome.result());
+            if (outcome.result() != null) {
+                results.add(outcome.result());
+                control.reportResult(outcome.result());
+            }
             if (outcome.error() != null) errors.add(outcome.error());
             metrics.linesScanned += outcome.linesScanned();
             metrics.bytesScanned += outcome.bytesRead();

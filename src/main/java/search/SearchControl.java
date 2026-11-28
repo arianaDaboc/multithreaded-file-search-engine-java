@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 public final class SearchControl {
     private final AtomicBoolean cancellationRequested = new AtomicBoolean();
     private final Consumer<SearchProgress> progressListener;
+    private final Consumer<SearchResult> resultListener;
     private final Object coordinatorLock = new Object();
     private Thread coordinator;
 
@@ -15,7 +16,17 @@ public final class SearchControl {
     }
 
     public SearchControl(Consumer<SearchProgress> progressListener) {
+        this(progressListener, null);
+    }
+
+    /**
+     * @param progressListener receives file counts as the search advances
+     * @param resultListener   receives each matching file as soon as its worker finishes, so a UI can
+     *                         show results while the search is still running
+     */
+    public SearchControl(Consumer<SearchProgress> progressListener, Consumer<SearchResult> resultListener) {
         this.progressListener = progressListener == null ? progress -> { } : progressListener;
+        this.resultListener = resultListener == null ? result -> { } : resultListener;
     }
 
     public boolean isCancellationRequested() {
@@ -45,6 +56,14 @@ public final class SearchControl {
             progressListener.accept(new SearchProgress(filesDiscovered, filesScanned));
         } catch (RuntimeException ignored) {
             // UI/reporting callbacks must not fail the search itself.
+        }
+    }
+
+    void reportResult(SearchResult result) {
+        try {
+            resultListener.accept(result);
+        } catch (RuntimeException ignored) {
+            // Same rule as progress: a failing listener must not fail the search.
         }
     }
 
