@@ -1,13 +1,16 @@
 # Multithreaded File Search Engine
 
-A Java application that searches text recursively through local files. It runs from the CLI or a JavaFX desktop interface, uses a fixed thread pool to scan files concurrently, and can save search history in SQLite.
+A Java application that searches text recursively through local files. It runs from the CLI or a web interface (Spring Boot backend, live results in the browser), uses a fixed thread pool to scan files concurrently, and can save search history in SQLite.
+
+![Web interface showing a completed search](docs/web-ui.png)
 
 ## What it does
 
 - Searches literal text or Java regular expressions, with optional case-insensitive matching.
 - Filters by file extension and skips selected directories.
 - Reports matching files, line numbers, occurrences, and scan statistics.
-- Cancels an active search from the desktop UI (the search button becomes **Stop search** while running) or with `Ctrl+C` in the CLI. Completed results remain available; partial runs are not saved as completed history.
+- Streams results to the browser while the search runs: each matching file appears as soon as a worker finishes it, with a live progress bar.
+- Cancels an active search from the web UI (the search button becomes **Stop search** while running) or with `Ctrl+C` in the CLI. Completed results remain available; partial runs are not saved as completed history.
 - Continues after unreadable files and reports the path and reason, including invalid UTF-8.
 - Skips binary files (a NUL byte in the first 8 KB) and stores at most 500 characters of each matching line.
 - Benchmarks worker counts and exports measurements as CSV.
@@ -19,8 +22,25 @@ A Java application that searches text recursively through local files. It runs f
 2. **Concurrency:** added a fixed `ExecutorService` pool with one file per task. A `CompletionService` collects completed tasks, while bounded submissions limit queued work.
 3. **CLI and benchmark:** added command-line options, result summaries, worker-count comparisons, and CSV output.
 4. **Persistence:** added a JDBC repository and SQLite tables for search runs, matched files, and matching lines. Writes use transactions; existing databases are upgraded with new metric columns when opened.
-5. **Desktop app:** added a JavaFX interface that reuses the search engine and database repository. Searches run in the background so the window stays responsive.
+5. **Web interface:** replaced the original JavaFX desktop app with a Spring Boot backend and a browser UI. The backend reuses the same search engine and database repository; searches run on background threads and stream to the page over Server-Sent Events.
 6. **Reliability and measurements:** added cancellation, per-file error reporting, UTF-8 validation, progress updates, and performance metrics.
+
+## Web interface
+
+The backend is a thin layer over the engine: it starts each search on its own coordinator thread and turns the engine's progress and result callbacks into Server-Sent Events.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/searches` | Validates the form and starts a search; returns its id (`400` with a readable message for a bad path or regex, `429` when too many searches are running). |
+| `GET /api/searches/{id}/events` | SSE stream: `progress` (files discovered / scanned), one `match` per matching file, then `done` with the final metrics and any unreadable files. |
+| `DELETE /api/searches/{id}` | Stops the search. Results found so far stay visible; a stopped run is not saved as history. |
+| `GET /api/history`, `GET /api/history/{id}/matches` | Saved runs from SQLite, and the matching files and lines of one run. |
+
+Each job records its events before broadcasting them, under the same lock a new subscriber takes to replay the job so far. A browser that connects late, reconnects, or reloads the page therefore gets every match exactly once. Progress events are throttled to about ten per second; matches are never dropped.
+
+SSE was chosen over WebSockets because the data flows one way (server to browser), it works over plain HTTP, and the browser's `EventSource` reconnects on its own. The frontend is plain HTML, CSS, and JavaScript served by Spring Boot, so there is no separate build step.
+
+The server reads and lists files on the machine it runs on, so it listens on `127.0.0.1` only by default (`server.address` in `application.properties`).
 
 ## Concurrency and error handling
 
@@ -32,7 +52,7 @@ Only unfinished tasks are tracked, so memory stays bounded by the in-flight limi
 
 ## Metrics
 
-The CLI, desktop app, benchmark CSV, and saved history include:
+The CLI, web interface, benchmark CSV, and saved history include:
 
 - files and lines scanned, matching files, and occurrences;
 - bytes actually read and elapsed search time;
@@ -48,16 +68,17 @@ The chart is an early baseline on a very small set of Java files, so it illustra
 
 ## Technologies
 
-Java 17 · Maven · JavaFX · `ExecutorService` · `Callable`/`Future` · `CompletionService` · Java NIO · JDBC · SQLite · JUnit 5
+Java 17 · Maven · Spring Boot · Server-Sent Events · HTML/CSS/JavaScript · `ExecutorService` · `Callable`/`Future` · `CompletionService` · Java NIO · JDBC · SQLite · JUnit 5
 
 ## Project layout
 
 ```text
 src/main/java/search/       Search engine, configuration, CLI, result and control models
 src/main/java/search/db/    SQLite schema, repository, and history model
-src/main/java/search/ui/    JavaFX desktop interface
-src/test/java/search/       Search, cancellation, metrics, error, and database tests
-docs/benchmark.svg          Initial benchmark chart
+src/main/java/search/web/   Spring Boot REST + SSE API (search jobs, history)
+src/main/resources/static/  Web interface (HTML, CSS, JavaScript)
+src/test/java/search/       Search, cancellation, metrics, error, database, and web API tests
+docs/                       Benchmark chart and web UI screenshot
 ```
 
 ## Run and verify
@@ -68,11 +89,20 @@ Run the automated tests:
 mvn test
 ```
 
-Open the desktop app:
+Start the web interface, then open <http://localhost:8080>:
 
 ```powershell
-mvn javafx:run
+mvn spring-boot:run
 ```
+
+Or build a standalone jar and run it:
+
+```powershell
+mvn package
+java -jar target/multithreaded-file-search-1.0.0.jar
+```
+
+Search history is saved to `search-history.db` in the working directory; change it with `--search.database=path/to/file.db`.
 
 Example CLI search:
 

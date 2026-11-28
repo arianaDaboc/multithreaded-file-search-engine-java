@@ -50,6 +50,20 @@ class SearchEngineTest {
         assertEquals(1, report.occurrences());
     }
 
+    @Test void resultListenerReceivesEachMatchingFileWhileSearching() throws Exception {
+        Files.writeString(temp.resolve("a.txt"), "needle\n");
+        Files.writeString(temp.resolve("b.txt"), "nothing\n");
+        Files.writeString(temp.resolve("c.txt"), "needle needle\n");
+        var streamed = new java.util.concurrent.CopyOnWriteArrayList<SearchResult>();
+
+        var report = new SearchEngine(new SearchConfig(temp, "needle", true, Set.of("txt")))
+                .search(2, new SearchControl(null, streamed::add));
+
+        assertEquals(2, streamed.size());
+        assertEquals(report.results().size(), streamed.size());
+        assertEquals(3, streamed.stream().mapToLong(SearchResult::occurrences).sum());
+    }
+
     @Test void cancellationStopsAfterPartialProgressAndReturnsPartialResults() throws Exception {
         for (int i = 0; i < 200; i++) {
             Files.writeString(temp.resolve("file-" + i + ".txt"), "needle\n".repeat(100));
