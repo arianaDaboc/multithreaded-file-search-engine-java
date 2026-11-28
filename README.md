@@ -1,5 +1,11 @@
 # Multithreaded File Search Engine
 
+[![CI](https://github.com/arianaDaboc/multithreaded-file-search-engine-java/actions/workflows/ci.yml/badge.svg)](https://github.com/arianaDaboc/multithreaded-file-search-engine-java/actions/workflows/ci.yml)
+[![Coverage](https://raw.githubusercontent.com/arianaDaboc/multithreaded-file-search-engine-java/badges/jacoco.svg)](https://github.com/arianaDaboc/multithreaded-file-search-engine-java/actions/workflows/ci.yml)
+[![Branches](https://raw.githubusercontent.com/arianaDaboc/multithreaded-file-search-engine-java/badges/branches.svg)](https://github.com/arianaDaboc/multithreaded-file-search-engine-java/actions/workflows/ci.yml)
+![Java 17 | 21](https://img.shields.io/badge/Java-17%20%7C%2021-blue)
+[![Latest release](https://img.shields.io/github/v/release/arianaDaboc/multithreaded-file-search-engine-java?display_name=tag&sort=semver)](https://github.com/arianaDaboc/multithreaded-file-search-engine-java/releases/latest)
+
 A Java application that searches text recursively through local files. It runs from the CLI or a web interface (Spring Boot backend, live results in the browser), uses a fixed thread pool to scan files concurrently, and can save search history in SQLite.
 
 ![Web interface showing a completed search](docs/web-ui.png)
@@ -66,9 +72,15 @@ The chart is an early baseline on a very small set of Java files, so it illustra
 
 ![Initial benchmark timing chart](docs/benchmark.svg)
 
+## Continuous integration
+
+Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml) on JDK 17 and JDK 21: compile, all tests, a JaCoCo coverage report, and an 80% line-coverage gate. The coverage table is posted to the run summary, and the coverage badges above are regenerated on every push to `main`.
+
+Pushing a tag that matches the version in `pom.xml` (for example `v1.0.0`) runs the [release workflow](.github/workflows/release.yml), which tests the build again and publishes the runnable jar with its SHA-256 checksum as a GitHub release.
+
 ## Technologies
 
-Java 17 · Maven · Spring Boot · Server-Sent Events · HTML/CSS/JavaScript · `ExecutorService` · `Callable`/`Future` · `CompletionService` · Java NIO · JDBC · SQLite · JUnit 5
+Java 17 · Maven · Spring Boot · Server-Sent Events · HTML/CSS/JavaScript · `ExecutorService` · `Callable`/`Future` · `CompletionService` · Java NIO · JDBC · SQLite · JUnit 5 · JaCoCo · GitHub Actions
 
 ## Project layout
 
@@ -77,17 +89,20 @@ src/main/java/search/       Search engine, configuration, CLI, result and contro
 src/main/java/search/db/    SQLite schema, repository, and history model
 src/main/java/search/web/   Spring Boot REST + SSE API (search jobs, history)
 src/main/resources/static/  Web interface (HTML, CSS, JavaScript)
-src/test/java/search/       Search, cancellation, metrics, error, database, and web API tests
+src/test/java/search/       Search, cancellation, metrics, error, CLI, database, and web API tests
+.github/workflows/           CI (JDK 17 + 21, coverage) and release pipelines
 docs/                       Benchmark chart and web UI screenshot
 ```
 
 ## Run and verify
 
-Run the automated tests:
+Run the automated tests (`verify` also writes the JaCoCo report to `target/site/jacoco/index.html` and fails the build if line coverage drops below 80%):
 
 ```powershell
-mvn test
+mvn verify
 ```
+
+Or download the ready-built jar from the [latest release](https://github.com/arianaDaboc/multithreaded-file-search-engine-java/releases/latest) and skip the build.
 
 Start the web interface, then open <http://localhost:8080>:
 
