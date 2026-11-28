@@ -41,9 +41,21 @@ public final class SearchEngine {
 
     private final SearchConfig config;
     private final Pattern pattern;
+    private final boolean interruptibleMatching;
 
     public SearchEngine(SearchConfig config) {
+        this(config, false);
+    }
+
+    /**
+     * @param interruptibleMatching when true, a regex that is still matching a line stops as soon as its
+     *     worker is interrupted. Java's regex engine never checks for interrupts on its own, so without this a
+     *     catastrophically backtracking pattern such as {@code ((a+)+)+b} keeps a CPU busy after the search is
+     *     cancelled. Costs a little speed, so it is meant for servers that accept patterns from strangers.
+     */
+    public SearchEngine(SearchConfig config, boolean interruptibleMatching) {
         this.config = config;
+        this.interruptibleMatching = interruptibleMatching;
         int flags = config.caseSensitive() ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
         this.pattern = config.regex() ? Pattern.compile(config.query(), flags) : Pattern.compile(Pattern.quote(config.query()), flags);
     }
@@ -250,12 +262,34 @@ public final class SearchEngine {
     }
 
     private int countOccurrences(String line) {
-        Matcher matcher = pattern.matcher(line);
+        Matcher matcher = pattern.matcher(interruptibleMatching ? new InterruptibleText(line) : line);
         int count = 0;
         while (matcher.find()) {
             if (matcher.end() > matcher.start()) count++; // empty matches (e.g. lookarounds) are not occurrences
         }
         return count;
+    }
+
+    /** Text that throws once the reading thread is interrupted; the regex engine reads it through charAt. */
+    static final class InterruptibleText implements CharSequence {
+        private final CharSequence text;
+        private int reads;
+
+        InterruptibleText(CharSequence text) { this.text = text; }
+
+        @Override public char charAt(int index) {
+            // Checking every read would slow normal matching; every 4096 reads stops a runaway match quickly.
+            if ((++reads & 4095) == 0 && Thread.currentThread().isInterrupted()) throw new MatchInterruptedException();
+            return text.charAt(index);
+        }
+
+        @Override public int length() { return text.length(); }
+        @Override public CharSequence subSequence(int start, int end) { return text.subSequence(start, end); }
+        @Override public String toString() { return text.toString(); }
+    }
+
+    static final class MatchInterruptedException extends RuntimeException {
+        MatchInterruptedException() { super("Regex matching was interrupted.", null, false, false); }
     }
 
     private record FileOutcome(SearchResult result, SearchError error, long linesScanned,

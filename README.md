@@ -8,7 +8,9 @@
 
 A Java application that searches text recursively through local files. It runs from the CLI or a web interface (Spring Boot backend, live results in the browser), uses a fixed thread pool to scan files concurrently, and can save search history in SQLite.
 
-![Web interface showing a completed search](docs/web-ui.png)
+[![Walkthrough of the web interface: a literal search streaming results, a regex search, stopping a search, and input validation](docs/demo/walkthrough.gif)](docs/demo/walkthrough.mp4)
+
+*40-second walkthrough recorded against the demo image ([full-quality MP4](docs/demo/walkthrough.mp4)). Try it yourself with `docker run` or a one-click deploy, see [Live demo](#live-demo).*
 
 ## What it does
 
@@ -46,7 +48,29 @@ Each job records its events before broadcasting them, under the same lock a new 
 
 SSE was chosen over WebSockets because the data flows one way (server to browser), it works over plain HTTP, and the browser's `EventSource` reconnects on its own. The frontend is plain HTML, CSS, and JavaScript served by Spring Boot, so there is no separate build step.
 
-The server reads and lists files on the machine it runs on, so it listens on `127.0.0.1` only by default (`server.address` in `application.properties`).
+The server reads and lists files on the machine it runs on, so it listens on `127.0.0.1` only by default (`server.address` in `application.properties`). The public [live demo](#live-demo) runs in a locked-down mode instead.
+
+## Live demo
+
+The same app runs as a public demo in **demo mode** (Spring profile `demo`). It searches a bundled, read-only slice of the Linux 6.8 source (about 4,500 files, 64 MB: `kernel/`, `mm/`, `fs/ext4`, `net/ipv4`, `include/linux`, `lib`, `ipc`, `init`, `block`, `crypto`), so anyone can try it without being able to read the server's own files.
+
+Run it locally:
+
+```bash
+docker build -t file-search-demo .
+docker run --rm -p 8080:8080 file-search-demo   # http://localhost:8080
+```
+
+Or deploy it for free on Render: [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/arianaDaboc/multithreaded-file-search-engine-java) (uses [`render.yaml`](render.yaml); the free plan sleeps when idle, so the first visit after a while takes about a minute to wake up). The same image works on any host that runs a Dockerfile and sets `PORT`.
+
+What demo mode locks down ([`DemoMode`](src/main/java/search/web/DemoMode.java), tested in [`DemoModeTest`](src/test/java/search/web/DemoModeTest.java)):
+
+- **Only the bundled folder.** The UI offers a folder picker instead of a path box, and the server resolves every requested folder inside the corpus. Absolute paths, `..`, and symbolic links that lead outside are rejected with a readable message, and the corpus is read-only in the image.
+- **Bounded work.** At most 4 threads per search and 3 searches at once, queries up to 200 characters, and every search is cancelled after 30 seconds.
+- **No runaway regexes.** Java's regex engine never checks for interrupts, so a pattern like `((a+)+)+b` could keep a CPU busy forever. In demo mode the engine matches through a `CharSequence` that throws once its worker is interrupted, so the timeout really stops it.
+- **No shared history.** Nothing is saved to SQLite and the History tab is hidden, so visitors never see each other's queries.
+
+The walkthrough above is recorded by [`docs/demo/record_walkthrough.py`](docs/demo/record_walkthrough.py) (Playwright + ffmpeg), so it can be re-recorded after any UI change.
 
 ## Concurrency and error handling
 
@@ -100,11 +124,11 @@ The run used Ubuntu's `linux-source-6.8.0` package, the same tree plus Ubuntu's 
 
 Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml) on JDK 17 and JDK 21: compile, all tests, a JaCoCo coverage report, and an 80% line-coverage gate. The coverage table is posted to the run summary, and the coverage badges above are regenerated on every push to `main`.
 
-Pushing a tag that matches the version in `pom.xml` (for example `v1.0.0`) runs the [release workflow](.github/workflows/release.yml), which tests the build again and publishes the runnable jar with its SHA-256 checksum as a GitHub release.
+Pushing a tag that matches the version in `pom.xml` (for example `v1.0.0`) runs the [release workflow](.github/workflows/release.yml), which tests the build again, publishes the runnable jar with its SHA-256 checksum as a GitHub release, and pushes the demo image to `ghcr.io/arianadaboc/multithreaded-file-search-engine-java`.
 
 ## Technologies
 
-Java 17 · Maven · Spring Boot · Server-Sent Events · HTML/CSS/JavaScript · `ExecutorService` · `Callable`/`Future` · `CompletionService` · Java NIO · JDBC · SQLite · JUnit 5 · JMH · JaCoCo · GitHub Actions
+Java 17 · Maven · Spring Boot · Docker · Server-Sent Events · HTML/CSS/JavaScript · `ExecutorService` · `Callable`/`Future` · `CompletionService` · Java NIO · JDBC · SQLite · JUnit 5 · JMH · JaCoCo · GitHub Actions
 
 ## Project layout
 
@@ -116,7 +140,8 @@ src/main/resources/static/  Web interface (HTML, CSS, JavaScript)
 src/test/java/search/       Search, cancellation, metrics, error, CLI, database, and web API tests
 .github/workflows/           CI (JDK 17 + 21, coverage) and release pipelines
 benchmark/                  JMH benchmark, grep/ripgrep comparison, chart script and raw results
-docs/                       Benchmark chart and web UI screenshot
+docs/                       Benchmark chart, web UI screenshot, walkthrough video and its recording script
+Dockerfile, render.yaml     Live demo image and Render blueprint
 ```
 
 ## Run and verify

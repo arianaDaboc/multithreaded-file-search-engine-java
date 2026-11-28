@@ -1,0 +1,7 @@
+.git
+.github
+target
+benchmark
+docs
+*.db
+*.db-*

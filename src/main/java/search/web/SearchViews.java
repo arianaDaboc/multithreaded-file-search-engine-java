@@ -56,7 +56,11 @@ final class SearchViews {
 
     record Started(String id) { }
 
-    record Defaults(String root, int threads, List<String> extensions, List<String> excludedDirectories) { }
+    /** demo is null outside demo mode. */
+    record Defaults(String root, int threads, List<String> extensions, List<String> excludedDirectories, Demo demo) { }
+
+    /** What the UI needs to show the demo banner and folder picker. */
+    record Demo(String corpus, List<String> folders, int maxThreads, int timeoutSeconds) { }
 
     private static String relative(Path root, Path file) {
         String path = file.startsWith(root) && !file.equals(root) ? root.relativize(file).toString() : file.toString();

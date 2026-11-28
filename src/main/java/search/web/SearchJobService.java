@@ -19,6 +19,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -34,10 +35,19 @@ public class SearchJobService {
     private final Map<String, SearchJob> jobs = new ConcurrentHashMap<>();
     private final AtomicInteger running = new AtomicInteger();
     private final ExecutorService coordinators;
+    private final DemoMode demo;
+    private final ScheduledExecutorService timeouts;
 
-    public SearchJobService(SearchHistoryRepository history, @Value("${search.max-running:4}") int maxRunning) {
+    public SearchJobService(SearchHistoryRepository history, @Value("${search.max-running:4}") int maxRunning,
+                            DemoMode demo) {
         this.history = history;
         this.maxRunning = maxRunning;
+        this.demo = demo;
+        this.timeouts = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread thread = new Thread(r, "search-timeouts");
+            thread.setDaemon(true);
+            return thread;
+        });
         AtomicInteger counter = new AtomicInteger();
         this.coordinators = Executors.newCachedThreadPool(r -> {
             Thread thread = new Thread(r, "search-coordinator-" + counter.incrementAndGet());
@@ -48,13 +58,15 @@ public class SearchJobService {
 
     /** Validates the request, starts the search, and returns its job id. */
     public String start(SearchRequest request) {
-        Path root;
-        try {
-            root = Path.of(request.root().trim());
-        } catch (InvalidPathException e) {
-            throw new IllegalArgumentException("Not a valid path: " + request.root());
+        Path root = demo.enabled() ? demo.resolve(request.root()) : localRoot(request.root());
+        if (demo.enabled()) {
+            if (request.query().length() > demo.maxQueryLength()) {
+                throw new IllegalArgumentException("Keep the query under " + demo.maxQueryLength() + " characters in the live demo.");
+            }
+            if (request.threads() > demo.maxThreads()) {
+                throw new IllegalArgumentException("The live demo allows at most " + demo.maxThreads() + " threads.");
+            }
         }
-        if (!Files.isDirectory(root)) throw new IllegalArgumentException("Not a directory: " + root.toAbsolutePath());
         // SearchConfig rejects empty queries, invalid regexes, and regexes that match empty text.
         SearchConfig config = new SearchConfig(root, request.query(), !request.ignoreCase(),
                 new LinkedHashSet<>(request.extensions()), new LinkedHashSet<>(request.excludedDirectories()),
@@ -64,10 +76,13 @@ public class SearchJobService {
             running.decrementAndGet();
             throw new TooManySearchesException(maxRunning);
         }
-        SearchJob job = new SearchJob(UUID.randomUUID().toString(), config, request.threads(), request.saveHistory());
+        // The demo never writes history: visitors would otherwise see each other's queries.
+        boolean save = request.saveHistory() && !demo.enabled();
+        SearchJob job = new SearchJob(UUID.randomUUID().toString(), config, request.threads(), save);
         jobs.put(job.id(), job);
         try {
             coordinators.execute(() -> run(job));
+            if (demo.enabled()) timeouts.schedule(job::cancel, demo.timeoutSeconds(), TimeUnit.SECONDS);
         } catch (RuntimeException e) {
             jobs.remove(job.id());
             running.decrementAndGet();
@@ -75,6 +90,18 @@ public class SearchJobService {
         }
         evictOldJobs();
         return job.id();
+    }
+
+    private static Path localRoot(String requested) {
+        if (requested == null || requested.isBlank()) throw new IllegalArgumentException("Choose a directory to search.");
+        Path root;
+        try {
+            root = Path.of(requested.trim());
+        } catch (InvalidPathException e) {
+            throw new IllegalArgumentException("Not a valid path: " + requested);
+        }
+        if (!Files.isDirectory(root)) throw new IllegalArgumentException("Not a directory: " + root.toAbsolutePath());
+        return root;
     }
 
     public SearchJob get(String id) {
@@ -89,7 +116,9 @@ public class SearchJobService {
 
     private void run(SearchJob job) {
         try {
-            SearchEngine.SearchReport report = new SearchEngine(job.config()).search(job.threads(), job.control());
+            // Demo visitors can send any regex, so a runaway pattern must stop when the job is cancelled.
+            SearchEngine.SearchReport report = new SearchEngine(job.config(), demo.enabled())
+                    .search(job.threads(), job.control());
             Long runId = null;
             if (job.saveHistory() && !report.cancelled()) {
                 runId = history.save(job.config(), report, job.threads());
@@ -119,6 +148,7 @@ public class SearchJobService {
     @PreDestroy
     void shutdown() throws InterruptedException {
         jobs.values().forEach(SearchJob::cancel);
+        timeouts.shutdownNow();
         coordinators.shutdown();
         coordinators.awaitTermination(10, TimeUnit.SECONDS);
     }

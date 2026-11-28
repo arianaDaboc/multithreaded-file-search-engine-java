@@ -23,11 +23,20 @@
 </header>
 
 <main>
+  <div id="demo-banner" class="demo-banner" role="note" hidden>
+    <strong>Live demo.</strong>
+    <span>Searches run on this server over <span id="demo-corpus"></span>. Pick a folder, type a word or a regex, and watch results stream in.
+      To search your own files, <a href="https://github.com/arianaDaboc/multithreaded-file-search-engine-java#run-and-verify">run it locally</a>.</span>
+  </div>
   <section id="page-search" class="page">
     <form id="search-form" class="panel form" autocomplete="off">
-      <label class="field">
+      <label class="field" id="root-field">
         <span>Directory</span>
         <input id="root" name="root" required placeholder="/path/to/project" spellcheck="false">
+      </label>
+      <label class="field" id="demo-root-field" hidden>
+        <span>Folder</span>
+        <select id="demo-root"></select>
       </label>
       <label class="field">
         <span>Search for</span>
@@ -50,7 +59,7 @@
           <span>Threads</span>
           <input id="threads" type="number" min="1" max="128" value="4">
         </label>
-        <label class="check-inline"><input type="checkbox" id="saveHistory" checked> Save to history</label>
+        <label class="check-inline" id="save-field"><input type="checkbox" id="saveHistory" checked> Save to history</label>
       </div>
       <button id="search-button" class="primary" type="submit">Search files</button>
       <p id="form-error" class="error" role="alert" hidden></p>
