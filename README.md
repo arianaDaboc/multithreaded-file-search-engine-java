@@ -8,9 +8,9 @@
 
 A Java application that searches text recursively through local files. It runs from the CLI or a web interface (Spring Boot backend, live results in the browser), uses a fixed thread pool to scan files concurrently, and can save search history in SQLite.
 
-[![Walkthrough of the web interface: a literal search streaming results, a regex search, stopping a search, and input validation](docs/demo/walkthrough.gif)](docs/demo/walkthrough.mp4)
+[![Walkthrough of the web interface: a literal search streaming results, a regex search, stopping a search, and input validation](docs/demo/walkthrough.gif)](https://cdn.jsdelivr.net/gh/arianaDaboc/multithreaded-file-search-engine-java@gh-pages/walkthrough.mp4)
 
-*40-second walkthrough recorded against the demo image ([full-quality MP4](docs/demo/walkthrough.mp4)). Try it yourself with `docker run` or a one-click deploy, see [Live demo](#live-demo).*
+*40-second walkthrough recorded against the demo image. **[▶ Watch it in your browser](https://cdn.jsdelivr.net/gh/arianaDaboc/multithreaded-file-search-engine-java@gh-pages/walkthrough.mp4)** (plays right away, no download). Try it yourself with `docker run` or a one-click deploy, see [Live demo](#live-demo).*
 
 ## What it does
 
