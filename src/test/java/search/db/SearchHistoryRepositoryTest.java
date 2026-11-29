@@ -94,4 +94,25 @@ class SearchHistoryRepositoryTest {
         assertEquals(0, run.bytesScanned());
         assertEquals(0, run.errorCount());
     }
+
+    @Test void loadsSavedMatchesForOneRun() throws Exception {
+        Path root = temp.resolve("source");
+        var config = new SearchConfig(root, "TODO", true, Set.of("java"));
+        var first = new SearchResult(root.resolve("b/B.java"), List.of(
+                new SearchResult.LineMatch(3, "// TODO one", 1), new SearchResult.LineMatch(9, "TODO TODO", 2)), 3);
+        var second = new SearchResult(root.resolve("A.java"), List.of(new SearchResult.LineMatch(1, "TODO", 1)), 1);
+        var report = new SearchEngine.SearchReport(2, List.of(first, second), 4, List.of(), 1_000);
+        var repository = new SearchHistoryRepository(new DatabaseManager(temp.resolve("matches.db")));
+        long runId = repository.save(config, report, 2);
+        repository.save(config, report, 2); // a second run must not leak into the first one's matches
+
+        List<SavedMatchedFile> files = repository.findMatches(runId);
+
+        assertEquals(2, files.size());
+        assertEquals("A.java", files.get(0).relativePath());
+        assertEquals(Path.of("b", "B.java").toString(), files.get(1).relativePath());
+        assertEquals(3, files.get(1).occurrences());
+        assertEquals(List.of(3L, 9L), files.get(1).lines().stream().map(SearchResult.LineMatch::lineNumber).toList());
+        assertEquals(2, files.get(1).lines().get(1).occurrences());
+    }
 }

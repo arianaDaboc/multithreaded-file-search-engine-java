@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File Search Engine</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b8cff'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">⌕</span>
+    <div>
+      <h1>File Search Engine</h1>
+      <p>Multithreaded Java search · live results over Server-Sent Events</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" aria-selected="true" data-page="search">Search</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="history">History</button>
+  </nav>
+</header>
+
+<main>
+  <div id="demo-banner" class="demo-banner" role="note" hidden>
+    <strong>Live demo.</strong>
+    <span>Searches run on this server over <span id="demo-corpus"></span>. Pick a folder, type a word or a regex, and watch results stream in.
+      To search your own files, <a href="https://github.com/arianaDaboc/multithreaded-file-search-engine-java#run-and-verify">run it locally</a>.</span>
+  </div>
+  <section id="page-search" class="page">
+    <form id="search-form" class="panel form" autocomplete="off">
+      <label class="field" id="root-field">
+        <span>Directory</span>
+        <input id="root" name="root" required placeholder="/path/to/project" spellcheck="false">
+      </label>
+      <label class="field" id="demo-root-field" hidden>
+        <span>Folder</span>
+        <select id="demo-root"></select>
+      </label>
+      <label class="field">
+        <span>Search for</span>
+        <input id="query" name="query" required placeholder="TODO, class \w+Service, …" spellcheck="false">
+      </label>
+      <div class="checks">
+        <label><input type="checkbox" id="ignoreCase"> Ignore case</label>
+        <label><input type="checkbox" id="regex"> Regular expression</label>
+      </div>
+      <label class="field">
+        <span>File extensions <small>(comma-separated, empty = all)</small></span>
+        <input id="extensions" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>Skip directories</span>
+        <input id="excluded" spellcheck="false">
+      </label>
+      <div class="row">
+        <label class="field narrow">
+          <span>Threads</span>
+          <input id="threads" type="number" min="1" max="128" value="4">
+        </label>
+        <label class="check-inline" id="save-field"><input type="checkbox" id="saveHistory" checked> Save to history</label>
+      </div>
+      <button id="search-button" class="primary" type="submit">Search files</button>
+      <p id="form-error" class="error" role="alert" hidden></p>
+    </form>
+
+    <div class="results-column">
+      <div class="stats">
+        <div class="stat"><span class="label">Files scanned</span><span id="stat-files" class="value">—</span></div>
+        <div class="stat"><span class="label">Matching files</span><span id="stat-matched" class="value">—</span></div>
+        <div class="stat"><span class="label">Occurrences</span><span id="stat-occurrences" class="value">—</span></div>
+        <div class="stat"><span class="label">Time</span><span id="stat-time" class="value">—</span></div>
+      </div>
+
+      <div class="panel progress-panel">
+        <div class="progress-head">
+          <span id="status-text">Ready.</span>
+          <span id="progress-count"></span>
+        </div>
+        <div class="progress"><div id="progress-bar" class="bar"></div></div>
+        <p id="details" class="muted"></p>
+      </div>
+
+      <div class="panel results">
+        <div class="results-head">
+          <h2>Results</h2>
+          <input id="filter" type="search" placeholder="Filter by path" spellcheck="false">
+        </div>
+        <ul id="result-list" class="result-list"></ul>
+        <p id="results-empty" class="empty">Results appear here as soon as each file is scanned.</p>
+        <details id="error-box" class="problems" hidden>
+          <summary id="error-summary"></summary>
+          <ul id="error-list"></ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-history" class="page" hidden>
+    <div class="panel">
+      <div class="results-head">
+        <h2>Saved searches</h2>
+        <button id="refresh-history" class="ghost" type="button">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table id="history-table">
+          <thead>
+          <tr>
+            <th>#</th><th>When</th><th>Query</th><th class="num">Threads</th><th class="num">Scanned</th>
+            <th class="num">Matched</th><th class="num">Occurrences</th><th class="num">Time</th>
+            <th class="num">Files/s</th><th class="num">Errors</th>
+          </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="history-empty" class="empty" hidden>No saved searches yet.</p>
+    </div>
+    <div id="history-detail" class="panel results" hidden>
+      <div class="results-head"><h2 id="history-detail-title"></h2></div>
+      <ul id="history-matches" class="result-list"></ul>
+    </div>
+  </section>
+</main>
+
+<template id="file-template">
+  <li class="file">
+    <button class="file-head" type="button" aria-expanded="false">
+      <span class="chevron" aria-hidden="true">▸</span>
+      <span class="path"></span>
+      <span class="badge"></span>
+    </button>
+    <ol class="lines" hidden></ol>
+  </li>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
