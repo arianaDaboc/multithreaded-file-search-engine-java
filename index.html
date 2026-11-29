@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multithreaded File Search Engine · Demo</title>
+  <meta name="description" content="40-second walkthrough of a multithreaded Java file search engine with a Spring Boot + Server-Sent Events web UI.">
+  <meta property="og:title" content="Multithreaded File Search Engine · Demo">
+  <meta property="og:description" content="Multithreaded Java search with live results streamed to the browser.">
+  <meta property="og:image" content="poster.jpg">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; padding: 24px; background: #0f1115; color: #e6e8ee;
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 600; text-align: center; }
+    p { margin: 0; color: #8b93a7; text-align: center; }
+    video {
+      width: min(1280px, 100%); aspect-ratio: 1280 / 760; border-radius: 12px; background: #000;
+      border: 1px solid #2a2f3a; box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+    }
+    a { color: #7aa2ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+  </style>
+</head>
+<body>
+  <h1>Multithreaded File Search Engine</h1>
+  <p>Java · ExecutorService · Spring Boot · Server-Sent Events · searching the Linux kernel source</p>
+  <video src="walkthrough.mp4" poster="poster.jpg" autoplay muted loop playsinline controls preload="auto"></video>
+  <div class="links">
+    <a href="https://github.com/arianaDaboc/multithreaded-file-search-engine-java">Source code on GitHub</a>
+    <a href="https://github.com/arianaDaboc/multithreaded-file-search-engine-java#benchmark">Benchmark</a>
+  </div>
+</body>
+</html>
