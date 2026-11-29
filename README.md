@@ -6,6 +6,8 @@
 ![Java 17 | 21](https://img.shields.io/badge/Java-17%20%7C%2021-blue)
 [![Latest release](https://img.shields.io/github/v/release/arianaDaboc/multithreaded-file-search-engine-java?display_name=tag&sort=semver)](https://github.com/arianaDaboc/multithreaded-file-search-engine-java/releases/latest)
 
+**[▶ Try the live demo](https://file-search-demo.onrender.com)** · **[Watch the 40-second video](https://cdn.jsdelivr.net/gh/arianaDaboc/multithreaded-file-search-engine-java@gh-pages/walkthrough.mp4)**
+
 A Java application that searches text recursively through local files. It runs from the CLI or a web interface (Spring Boot backend, live results in the browser), uses a fixed thread pool to scan files concurrently, and can save search history in SQLite.
 
 [![Walkthrough of the web interface: a literal search streaming results, a regex search, stopping a search, and input validation](docs/demo/walkthrough.gif)](https://cdn.jsdelivr.net/gh/arianaDaboc/multithreaded-file-search-engine-java@gh-pages/walkthrough.mp4)
@@ -61,7 +63,9 @@ docker build -t file-search-demo .
 docker run --rm -p 8080:8080 file-search-demo   # http://localhost:8080
 ```
 
-Or deploy it for free on Render: [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/arianaDaboc/multithreaded-file-search-engine-java) (uses [`render.yaml`](render.yaml); the free plan sleeps when idle, so the first visit after a while takes about a minute to wake up). The same image works on any host that runs a Dockerfile and sets `PORT`.
+It is live at **<https://file-search-demo.onrender.com>** (free hosting: the first visit after a quiet period takes about a minute to wake the server, and searches are slower than on a laptop).
+
+To deploy your own copy for free on Render: [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/arianaDaboc/multithreaded-file-search-engine-java) (uses [`render.yaml`](render.yaml); the free plan sleeps when idle, so the first visit after a while takes about a minute to wake up). The same image works on any host that runs a Dockerfile and sets `PORT`.
 
 What demo mode locks down ([`DemoMode`](src/main/java/search/web/DemoMode.java), tested in [`DemoModeTest`](src/test/java/search/web/DemoModeTest.java)):
 
