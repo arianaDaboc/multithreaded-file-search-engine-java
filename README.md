@@ -1,10 +1,18 @@
 # Multithreaded File Search Engine
 
-**[▶ Try the live demo](https://file-search-demo.onrender.com)** · **[Watch the 40-second video](https://cdn.jsdelivr.net/gh/arianaDaboc/multithreaded-file-search-engine-java@gh-pages/walkthrough.mp4)**
+[![Watch the File Search Engine demo](docs/demo-preview.svg)](https://arianadaboc.github.io/multithreaded-file-search-engine-java/demo.html)
+
+<p align="center">
+  <a href="https://arianadaboc.github.io/multithreaded-file-search-engine-java/demo.html"><b>Watch the demo</b></a> (40 s, plays in the browser)
+  &nbsp;·&nbsp;
+  <a href="https://file-search-demo.onrender.com"><b>Try the live demo</b></a>
+  &nbsp;·&nbsp;
+  <a href="#benchmark"><b>Benchmark</b></a>
+</p>
 
 A Java application that searches text recursively through files, using a fixed thread pool to scan files concurrently. It runs from the CLI or a web interface (Spring Boot backend, results streamed live to the browser) and can save search history in SQLite.
 
-[![Walkthrough of the web interface: a literal search streaming results, a regex search, stopping a search, and input validation](docs/demo/walkthrough.gif)](https://cdn.jsdelivr.net/gh/arianaDaboc/multithreaded-file-search-engine-java@gh-pages/walkthrough.mp4)
+[![Walkthrough of the web interface: a literal search streaming results, a regex search, stopping a search, and input validation](docs/demo/walkthrough.gif)](https://arianadaboc.github.io/multithreaded-file-search-engine-java/demo.html)
 
 ## What it does
 
