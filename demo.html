@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multithreaded File Search Engine — Video Demonstration</title>
+  <meta name="description" content="40-second walkthrough of a multithreaded Java file search engine with a Spring Boot and Server-Sent Events web interface.">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #0A0F1F; color: #fff; font-family: "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+    body { display: grid; place-items: center; padding: 24px 16px; }
+    main { width: min(1200px, 100%); }
+    h1 { margin: 0 0 6px; font-size: clamp(24px, 4vw, 38px); letter-spacing: -0.5px; }
+    h1 span { color: #8FB0FF; }
+    p { margin: 0 0 20px; color: #9AA3BC; font-size: 17px; }
+    p b { color: #FFD666; font-weight: 600; }
+    video { display: block; width: 100%; max-height: calc(100vh - 190px); aspect-ratio: 1280 / 760; background: #000; border-radius: 14px; border: 1px solid #2A3260; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+    #unmute { margin-top: 16px; padding: 10px 18px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #5B8CFF, #9B6BFF); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    nav { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    nav a { color: #8FB0FF; text-decoration: none; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>File Search <span>Engine</span></h1>
+    <p>Every core searching, every <b>match</b> streamed live to the browser</p>
+    <video id="demo" controls autoplay playsinline loop preload="auto" poster="docs/demo/poster.jpg">
+      <source src="docs/demo/walkthrough.mp4" type="video/mp4">
+      Your browser does not support MP4 video playback.
+    </video>
+    <button id="unmute" type="button" hidden>🔊 Turn on sound</button>
+    <nav>
+      <a href="https://github.com/arianaDaboc/multithreaded-file-search-engine-java">Source code</a>
+      <a href="https://file-search-demo.onrender.com">Try the live demo</a>
+      <a href="https://github.com/arianaDaboc/multithreaded-file-search-engine-java#benchmark">Benchmark</a>
+    </nav>
+  </main>
+  <script>
+    // Start the video as soon as the page opens. Browsers block autoplay with sound,
+    // so fall back to muted playback. The sound button only appears if the video has audio.
+    (function () {
+      var video = document.getElementById('demo');
+      var btn = document.getElementById('unmute');
+      function hasAudio() {
+        if (typeof video.mozHasAudio === 'boolean') return video.mozHasAudio;
+        if (typeof video.webkitAudioDecodedByteCount === 'number') return video.webkitAudioDecodedByteCount > 0;
+        if (video.audioTracks) return video.audioTracks.length > 0;
+        return false;
+      }
+      btn.addEventListener('click', function () { video.muted = false; video.play(); btn.hidden = true; });
+      video.addEventListener('volumechange', function () { if (!video.muted) btn.hidden = true; });
+      var attempt = video.play();
+      if (attempt && attempt.catch) {
+        attempt.catch(function () {
+          video.muted = true;
+          video.play().then(function () {
+            setTimeout(function () { if (video.muted && hasAudio()) btn.hidden = false; }, 800);
+          }).catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
