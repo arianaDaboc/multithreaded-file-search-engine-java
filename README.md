@@ -12,8 +12,6 @@
 
 A Java application that searches text recursively through files, using a fixed thread pool to scan files concurrently. It runs from the CLI or a web interface (Spring Boot backend, results streamed live to the browser) and can save search history in SQLite.
 
-[![Walkthrough of the web interface: a literal search streaming results, a regex search, stopping a search, and input validation](docs/demo/walkthrough.gif)](https://arianadaboc.github.io/multithreaded-file-search-engine-java/demo.html)
-
 ## What it does
 
 - Searches literal text or Java regular expressions, optionally case-insensitive, filtered by file extension and skipping chosen directories.
